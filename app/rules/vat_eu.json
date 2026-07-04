@@ -1,0 +1,69 @@
+{
+  "jurisdiction": "EU_VAT",
+  "currency": "EUR",
+  "rules": [
+    {
+      "id": "VAT-STD-FR",
+      "title": "France standard VAT rate",
+      "condition": "domestic_b2c OR domestic_b2b_no_reverse_charge",
+      "rate": 0.20,
+      "text": "Standard VAT rate in France is 20% and applies to most goods and services unless a reduced rate or exemption applies."
+    },
+    {
+      "id": "VAT-REDUCED-FR-10",
+      "title": "France intermediate reduced rate",
+      "condition": "category IN [restaurant, transport, renovation_services]",
+      "rate": 0.10,
+      "text": "An intermediate reduced VAT rate of 10% applies to specific categories including restaurant services, passenger transport, and certain home renovation work."
+    },
+    {
+      "id": "VAT-REDUCED-FR-055",
+      "title": "France reduced rate for essential goods",
+      "condition": "category IN [food, books, medical_equipment]",
+      "rate": 0.055,
+      "text": "A reduced VAT rate of 5.5% applies to essential goods such as most food products, books, and certain medical equipment."
+    },
+    {
+      "id": "VAT-SUPER-REDUCED-FR",
+      "title": "France super-reduced rate",
+      "condition": "category IN [newspapers, medicines_reimbursable]",
+      "rate": 0.021,
+      "text": "A super-reduced VAT rate of 2.1% applies to specific items including newspapers and certain reimbursable medicines."
+    },
+    {
+      "id": "VAT-REVERSE-CHARGE-B2B-EU",
+      "title": "Intra-EU B2B reverse charge",
+      "condition": "cross_border_eu AND buyer_is_business AND buyer_has_valid_vat_id",
+      "rate": 0.0,
+      "text": "For intra-EU B2B supplies where the buyer provides a valid VAT identification number, the reverse charge mechanism applies: the supplier issues an invoice at 0% VAT and the buyer self-accounts for VAT in their own country."
+    },
+    {
+      "id": "VAT-EXPORT-NONEU",
+      "title": "Export outside the EU",
+      "condition": "buyer_country_outside_eu",
+      "rate": 0.0,
+      "text": "Exports of goods to destinations outside the EU are zero-rated for VAT purposes, provided proof of export is retained."
+    },
+    {
+      "id": "VAT-DISTANCE-SELLING-OSS",
+      "title": "EU cross-border B2C distance selling (OSS threshold)",
+      "condition": "cross_border_eu AND buyer_is_consumer AND annual_cross_border_sales_over_10000_eur",
+      "rate": "destination_country_rate",
+      "text": "Once total cross-border B2C sales into other EU member states exceed EUR 10,000 per year, VAT must be charged at the destination country's rate, typically reported via the One-Stop Shop (OSS) scheme rather than the seller's home rate."
+    },
+    {
+      "id": "VAT-REGISTRATION-THRESHOLD-FR",
+      "title": "France domestic VAT registration threshold",
+      "condition": "domestic_annual_turnover_over_threshold",
+      "rate": null,
+      "text": "Businesses exceeding the French domestic turnover threshold (varies by activity type, approximately EUR 85,000 for goods or EUR 37,500 for services as commonly cited thresholds) must register for VAT if not already registered."
+    },
+    {
+      "id": "VAT-INVALID-VATID-FALLBACK",
+      "title": "Invalid or missing buyer VAT ID on cross-border B2B",
+      "condition": "cross_border_eu AND buyer_is_business AND NOT buyer_has_valid_vat_id",
+      "rate": 0.20,
+      "text": "If a buyer's VAT identification number cannot be validated (e.g. via VIES), the reverse charge mechanism cannot be applied, and the supplier must charge VAT at their own domestic standard rate."
+    }
+  ]
+}

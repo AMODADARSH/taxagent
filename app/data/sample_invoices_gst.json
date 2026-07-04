@@ -1,0 +1,50 @@
+[
+  {
+    "invoice_id": "GST-2026-001",
+    "buyer_country": "IN",
+    "buyer_type": "business",
+    "buyer_registered": true,
+    "category": "software",
+    "net_amount": 100000,
+    "gst_charged": 18000,
+    "gst_rate_applied": 0.18,
+    "declared_hsn": "9983",
+    "supplier_registered": true
+  },
+  {
+    "invoice_id": "GST-2026-002",
+    "buyer_country": "IN",
+    "buyer_type": "business",
+    "buyer_registered": true,
+    "category": "food_staples",
+    "net_amount": 50000,
+    "gst_charged": 9000,
+    "gst_rate_applied": 0.18,
+    "declared_hsn": "1006",
+    "supplier_registered": true
+  },
+  {
+    "invoice_id": "GST-2026-003",
+    "buyer_country": "US",
+    "buyer_type": "business",
+    "buyer_registered": false,
+    "category": "consulting",
+    "net_amount": 200000,
+    "gst_charged": 36000,
+    "gst_rate_applied": 0.18,
+    "declared_hsn": "9983",
+    "supplier_registered": true
+  },
+  {
+    "invoice_id": "GST-2026-004",
+    "buyer_country": "IN",
+    "buyer_type": "business",
+    "buyer_registered": true,
+    "category": "automobiles",
+    "net_amount": 800000,
+    "gst_charged": 144000,
+    "gst_rate_applied": 0.18,
+    "declared_hsn": "8703",
+    "supplier_registered": true
+  }
+]

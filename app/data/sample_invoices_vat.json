@@ -1,0 +1,74 @@
+[
+  {
+    "invoice_id": "INV-2026-001",
+    "seller_country": "FR",
+    "buyer_country": "FR",
+    "buyer_type": "consumer",
+    "category": "restaurant",
+    "net_amount": 150.00,
+    "vat_charged": 15.00,
+    "vat_rate_applied": 0.10,
+    "buyer_vat_id": null,
+    "annual_cross_border_sales_eur": 0
+  },
+  {
+    "invoice_id": "INV-2026-002",
+    "seller_country": "FR",
+    "buyer_country": "DE",
+    "buyer_type": "business",
+    "category": "software",
+    "net_amount": 4200.00,
+    "vat_charged": 840.00,
+    "vat_rate_applied": 0.20,
+    "buyer_vat_id": "DE123456789",
+    "annual_cross_border_sales_eur": 15000
+  },
+  {
+    "invoice_id": "INV-2026-003",
+    "seller_country": "FR",
+    "buyer_country": "US",
+    "buyer_type": "business",
+    "category": "consulting",
+    "net_amount": 6000.00,
+    "vat_charged": 1200.00,
+    "vat_rate_applied": 0.20,
+    "buyer_vat_id": null,
+    "annual_cross_border_sales_eur": 0
+  },
+  {
+    "invoice_id": "INV-2026-004",
+    "seller_country": "FR",
+    "buyer_country": "IT",
+    "buyer_type": "consumer",
+    "category": "electronics",
+    "net_amount": 890.00,
+    "vat_charged": 178.00,
+    "vat_rate_applied": 0.20,
+    "buyer_vat_id": null,
+    "annual_cross_border_sales_eur": 32000
+  },
+  {
+    "invoice_id": "INV-2026-005",
+    "seller_country": "FR",
+    "buyer_country": "ES",
+    "buyer_type": "business",
+    "category": "software",
+    "net_amount": 2500.00,
+    "vat_charged": 500.00,
+    "vat_rate_applied": 0.20,
+    "buyer_vat_id": "INVALID-ID",
+    "annual_cross_border_sales_eur": 8000
+  },
+  {
+    "invoice_id": "INV-2026-006",
+    "seller_country": "FR",
+    "buyer_country": "FR",
+    "buyer_type": "consumer",
+    "category": "food",
+    "net_amount": 300.00,
+    "vat_charged": 60.00,
+    "vat_rate_applied": 0.20,
+    "buyer_vat_id": null,
+    "annual_cross_border_sales_eur": 0
+  }
+]

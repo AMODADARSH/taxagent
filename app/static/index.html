@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ledger — Indirect Tax Compliance Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14213D;
+    --ink-soft: #3A4A6B;
+    --paper: #EDEFF2;
+    --paper-card: #FFFFFF;
+    --line: #C7CCD6;
+    --amber: #B8860B;
+    --amber-bg: #FBF1D9;
+    --green: #2F6B4F;
+    --green-bg: #E7F2EC;
+    --red: #8C2F2F;
+    --red-bg: #F5E6E4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 28px 40px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .brand {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .brand .sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  select, button {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    padding: 9px 14px;
+    border: 1px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--ink-soft); }
+  button.primary:disabled { opacity: 0.5; cursor: default; }
+
+  main { padding: 28px 40px 60px; max-width: 1100px; margin: 0 auto; }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .stat .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 24px;
+    font-weight: 600;
+  }
+  .stat .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .stat.flagged .num { color: var(--red); }
+  .stat.review .num { color: var(--amber); }
+  .stat.ok .num { color: var(--green); }
+
+  .findings { display: flex; flex-direction: column; gap: 14px; }
+
+  .card {
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .inv-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .stamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 3px;
+    border: 1.5px solid currentColor;
+    transform: rotate(-2deg);
+    white-space: nowrap;
+  }
+  .stamp.flagged { color: var(--red); background: var(--red-bg); }
+  .stamp.needs_manual_review { color: var(--amber); background: var(--amber-bg); }
+  .stamp.ok { color: var(--green); background: var(--green-bg); }
+
+  .rates {
+    display: flex;
+    gap: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .rates .kv .k { color: var(--ink-soft); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .rates .kv .v { font-size: 15px; margin-top: 2px; }
+  .rates .kv .v.delta-pos { color: var(--red); }
+  .rates .kv .v.delta-none { color: var(--green); }
+
+  .reasoning {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  .source-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    opacity: 0.7;
+    margin-left: 6px;
+  }
+  .exec-summary {
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--ink);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .exec-summary .heading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+
+  .citations {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+  }
+  .citation {
+    font-size: 12px;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+  }
+  .citation .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+    height: fit-content;
+  }
+  .citation .txt { color: var(--ink-soft); }
+
+  .confidence-bar {
+    position: absolute;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--ink);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--ink-soft);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  .rag-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    padding: 8px 40px;
+    background: #E4E8EE;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .rag-status .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  .rag-status .dot.live { background: var(--green); }
+  .rag-status .dot.off { background: var(--ink-soft); opacity: 0.5; }
+  .rag-status .dot.error { background: var(--red); }
+
+  .toggles {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+  .toggles label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+
+  .trace-toggle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ink-soft);
+    background: none;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .trace-toggle:hover { background: var(--paper); }
+  .trace-log {
+    display: none;
+    margin-top: 10px;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .trace-log.open { display: block; }
+  .trace-log .step-num { color: var(--ink); font-weight: 600; margin-right: 6px; }
+
+  .naive-compare {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .naive-compare .col {
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .naive-compare .col.naive {
+    background: var(--red-bg);
+    border: 1px solid var(--red);
+  }
+  .naive-compare .col.agent {
+    background: var(--green-bg);
+    border: 1px solid var(--green);
+  }
+  .naive-compare .col .head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .naive-compare .col.naive .head { color: var(--red); }
+  .naive-compare .col.agent .head { color: var(--green); }
+
+  .loading { opacity: 0.5; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    Ledger
+    <div class="sub">Indirect Tax Compliance Agent</div>
+  </div>
+  <div class="controls">
+    <div class="toggles">
+      <label><input type="checkbox" id="naiveToggle"> Show naive RAG comparison</label>
+    </div>
+    <select id="jurisdiction">
+      <option value="vat_eu">EU / France VAT</option>
+      <option value="gst_india">India GST</option>
+    </select>
+    <button class="primary" id="runBtn" onclick="runAnalysis()">Run analysis</button>
+  </div>
+</header>
+
+<div id="ragStatus" class="rag-status">Checking Vultr connection…</div>
+
+<main>
+  <div id="content">
+    <div class="empty">Select a jurisdiction and run the agent to audit the invoice batch.</div>
+  </div>
+</main>
+
+<script>
+async function checkRagStatus() {
+  const el = document.getElementById('ragStatus');
+  try {
+    const res = await fetch('/rag-status');
+    const data = await res.json();
+    if (!data.configured) {
+      el.innerHTML = `<span class="dot off"></span>Vultr not configured — running in local template mode`;
+      return;
+    }
+    const parts = Object.entries(data.jurisdictions).map(([j, info]) => {
+      const dotClass = info.status === 'live' ? 'live' : info.status === 'error' ? 'error' : 'off';
+      const label = j === 'vat_eu' ? 'EU VAT' : 'India GST';
+      if (info.status === 'live') {
+        return `<span><span class="dot ${dotClass}"></span>${label}: ${info.file_count} rules indexed on Vultr</span>`;
+      } else if (info.status === 'error') {
+        return `<span><span class="dot ${dotClass}"></span>${label}: connection error</span>`;
+      } else {
+        return `<span><span class="dot ${dotClass}"></span>${label}: RAG collection not set up</span>`;
+      }
+    });
+    el.innerHTML = parts.join('');
+  } catch (e) {
+    el.innerHTML = `<span class="dot off"></span>Could not reach backend`;
+  }
+}
+checkRagStatus();
+
+async function runAnalysis() {
+  const jurisdiction = document.getElementById('jurisdiction').value;
+  const includeNaive = document.getElementById('naiveToggle').checked;
+  const btn = document.getElementById('runBtn');
+  const content = document.getElementById('content');
+  btn.disabled = true;
+  btn.textContent = 'Running…';
+  content.classList.add('loading');
+
+  try {
+    const res = await fetch('/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jurisdiction, include_naive_comparison: includeNaive })
+    });
+    const memo = await res.json();
+    render(memo);
+  } catch (e) {
+    content.innerHTML = `<div class="empty">Error running analysis: ${e}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Run analysis';
+    content.classList.remove('loading');
+  }
+}
+
+function fmtRate(r) {
+  if (r === null || r === undefined) return '—';
+  return (r * 100).toFixed(2).replace(/\.00$/, '') + '%';
+}
+function fmtAmt(a, cur) {
+  if (a === null || a === undefined) return '—';
+  return cur + ' ' + a.toFixed(2);
+}
+
+function statusLabel(s) {
+  return { ok: 'Verified', flagged: 'Flagged', needs_manual_review: 'Needs review' }[s] || s;
+}
+
+function render(memo) {
+  const cur = memo.jurisdiction === 'vat_eu' ? '€' : '₹';
+  const s = memo.summary;
+  const content = document.getElementById('content');
+
+  const execHtml = memo.executive_summary ? `
+    <div class="exec-summary">
+      <div class="heading">Executive summary${memo.executive_summary_source === 'vultr_llm' ? ' — via Vultr Serverless Inference' : ''}</div>
+      ${memo.executive_summary}
+    </div>
+  ` : '';
+
+  const summaryHtml = `
+    <div class="summary">
+      <div class="stat"><div class="num">${s.total_invoices}</div><div class="label">Invoices audited</div></div>
+      <div class="stat flagged"><div class="num">${s.flagged}</div><div class="label">Flagged</div></div>
+      <div class="stat review"><div class="num">${s.needs_manual_review}</div><div class="label">Needs review</div></div>
+      <div class="stat ok"><div class="num">${s.ok}</div><div class="label">Verified OK</div></div>
+      <div class="stat"><div class="num">${cur}${Math.abs(s.net_tax_exposure_delta).toFixed(0)}</div><div class="label">Net exposure delta</div></div>
+    </div>
+  `;
+
+  const cardsHtml = memo.findings.map((f, idx) => {
+    const deltaClass = (f.amount_delta && Math.abs(f.amount_delta) > 0.01) ? 'delta-pos' : 'delta-none';
+    const citationsHtml = f.citations.map(c => `
+      <div class="citation"><span class="tag">${c.rule_id}</span><span class="txt">${c.text}</span></div>
+    `).join('');
+
+    const traceHtml = (f.agent_trace || []).map((step, i) => `<div><span class="step-num">${i + 1}.</span>${step}</div>`).join('');
+    const traceId = `trace-${idx}`;
+
+    const compareHtml = f.naive_comparison ? `
+      <div class="naive-compare">
+        <div class="col naive">
+          <div class="head">Naive single-call RAG</div>
+          ${f.naive_comparison.answer}
+        </div>
+        <div class="col agent">
+          <div class="head">This agent (tool-verified)</div>
+          ${f.reasoning}
+        </div>
+      </div>
+    ` : '';
+
+    return `
+      <div class="card">
+        <div class="confidence-bar" style="width:${(f.confidence*100).toFixed(0)}%"></div>
+        <div class="card-top">
+          <div class="inv-id">${f.invoice_id}</div>
+          <div class="stamp ${f.status}">${statusLabel(f.status)}</div>
+        </div>
+        <div class="rates">
+          <div class="kv"><div class="k">Declared rate</div><div class="v">${fmtRate(f.declared_rate)}</div></div>
+          <div class="kv"><div class="k">Expected rate</div><div class="v">${fmtRate(f.expected_rate)}</div></div>
+          <div class="kv"><div class="k">Declared amount</div><div class="v">${fmtAmt(f.declared_amount, cur)}</div></div>
+          <div class="kv"><div class="k">Expected amount</div><div class="v">${fmtAmt(f.expected_amount, cur)}</div></div>
+          <div class="kv"><div class="k">Delta</div><div class="v ${deltaClass}">${f.amount_delta !== null ? fmtAmt(f.amount_delta, cur) : '—'}</div></div>
+          <div class="kv"><div class="k">Confidence</div><div class="v">${(f.confidence*100).toFixed(0)}%</div></div>
+        </div>
+        <div class="reasoning">${f.reasoning}<span class="source-tag">${f.reasoning_source === 'vultr_rag' ? '· via Vultr RAG' : f.reasoning_source === 'vultr_llm' ? '· via Vultr' : '· template'}</span></div>
+        ${compareHtml}
+        <div class="citations">${citationsHtml}</div>
+        <button class="trace-toggle" onclick="document.getElementById('${traceId}').classList.toggle('open')">Show agent steps</button>
+        <div class="trace-log" id="${traceId}">${traceHtml}</div>
+      </div>
+    `;
+  }).join('');
+
+  content.innerHTML = execHtml + summaryHtml + `<div class="findings">${cardsHtml}</div>`;
+}
+</script>
+
+</body>
+</html>

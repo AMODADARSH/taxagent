@@ -1,0 +1,69 @@
+{
+  "jurisdiction": "IN_GST",
+  "currency": "INR",
+  "rules": [
+    {
+      "id": "GST-STD-18",
+      "title": "Standard GST slab",
+      "condition": "category IN [services_general, electronics, software]",
+      "rate": 0.18,
+      "text": "Most services, electronics, and software supplies fall under the standard 18% GST slab (9% CGST + 9% SGST for intra-state, or 18% IGST for inter-state)."
+    },
+    {
+      "id": "GST-REDUCED-5",
+      "title": "Essential goods reduced slab",
+      "condition": "category IN [food_staples, transport_services]",
+      "rate": 0.05,
+      "text": "Essential goods such as food staples and certain transport services attract a reduced GST rate of 5%."
+    },
+    {
+      "id": "GST-REDUCED-12",
+      "title": "Intermediate slab",
+      "condition": "category IN [processed_food, business_class_travel]",
+      "rate": 0.12,
+      "text": "Processed food items and business class air travel fall under the 12% GST slab."
+    },
+    {
+      "id": "GST-LUXURY-28",
+      "title": "Luxury and sin goods slab",
+      "condition": "category IN [luxury_goods, automobiles, tobacco]",
+      "rate": 0.28,
+      "text": "Luxury goods, automobiles, and sin goods such as tobacco attract the highest GST slab of 28%, often with additional cess."
+    },
+    {
+      "id": "GST-ITC-ELIGIBILITY",
+      "title": "Input Tax Credit eligibility",
+      "condition": "buyer_is_registered_business AND supply_used_for_business_purpose",
+      "rate": null,
+      "text": "Input Tax Credit (ITC) can be claimed on GST paid for inward supplies used in the course of business, provided the supplier has filed their GSTR-1 return and the invoice details reflect in the buyer's GSTR-2B."
+    },
+    {
+      "id": "GST-REVERSE-CHARGE-RCM",
+      "title": "Reverse Charge Mechanism",
+      "condition": "supply_notified_under_rcm OR supplier_unregistered",
+      "rate": "same_as_forward_rate",
+      "text": "Under the Reverse Charge Mechanism, the recipient rather than the supplier is liable to pay GST directly to the government for specified categories of supply, or when procuring from an unregistered supplier."
+    },
+    {
+      "id": "GST-EXPORT-ZERO-RATED",
+      "title": "Export of goods or services",
+      "condition": "buyer_country_outside_india",
+      "rate": 0.0,
+      "text": "Exports of goods and services are treated as zero-rated supplies under GST, allowing the exporter to claim a refund of accumulated input tax credit or export under a Letter of Undertaking without payment of tax."
+    },
+    {
+      "id": "GST-REGISTRATION-THRESHOLD",
+      "title": "GST registration threshold",
+      "condition": "aggregate_annual_turnover_over_threshold",
+      "rate": null,
+      "text": "Businesses with aggregate annual turnover exceeding INR 40 lakh for goods (INR 20 lakh in special category states) or INR 20 lakh for services must register for GST."
+    },
+    {
+      "id": "GST-HSN-MISMATCH-FLAG",
+      "title": "HSN/SAC code mismatch",
+      "condition": "invoice_hsn_code_not_matching_declared_category",
+      "rate": null,
+      "text": "An invoice where the declared HSN or SAC code does not correspond to the applicable rate for the stated goods or service category should be flagged for correction before filing."
+    }
+  ]
+}
